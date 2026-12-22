@@ -42,6 +42,28 @@ class PageableTest {
     }
 
     @Test
+    void exactDivisionCalculatesExactTotalPages() {
+        Pageable<String> pageable = Pageable.of(List.of("a", "b"), PageRequest.of(2, 2), 4);
+
+        assertThat(pageable.getTotalPages()).isEqualTo(2);
+        assertThat(pageable.hasNextPage()).isFalse();
+        assertThat(pageable.hasPreviousPage()).isTrue();
+        assertThat(pageable.getNextPage()).isNull();
+        assertThat(pageable.getPreviousPage()).isEqualTo(1);
+    }
+
+    @Test
+    void singleItemOnSinglePageHasNoNavigation() {
+        Pageable<String> pageable = Pageable.of(List.of("only"), PageRequest.of(1, 5), 1);
+
+        assertThat(pageable.getTotalPages()).isEqualTo(1);
+        assertThat(pageable.hasNextPage()).isFalse();
+        assertThat(pageable.hasPreviousPage()).isFalse();
+        assertThat(pageable.getNextPage()).isNull();
+        assertThat(pageable.getPreviousPage()).isNull();
+    }
+
+    @Test
     void emptyResultHasZeroPagesAndNoNavigation() {
         Pageable<String> pageable = Pageable.of(List.of(), PageRequest.of(1, 5), 0);
 
@@ -50,5 +72,16 @@ class PageableTest {
         assertThat(pageable.hasPreviousPage()).isFalse();
         assertThat(pageable.getNextPage()).isNull();
         assertThat(pageable.getPreviousPage()).isNull();
+    }
+
+    @Test
+    void pageBeyondTotalPagesHasPreviousAndNoNext() {
+        Pageable<String> pageable = Pageable.of(List.of(), PageRequest.of(5, 2), 4);
+
+        assertThat(pageable.getTotalPages()).isEqualTo(2);
+        assertThat(pageable.hasNextPage()).isFalse();
+        assertThat(pageable.hasPreviousPage()).isTrue();
+        assertThat(pageable.getNextPage()).isNull();
+        assertThat(pageable.getPreviousPage()).isEqualTo(4);
     }
 }

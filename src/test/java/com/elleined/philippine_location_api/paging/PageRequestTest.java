@@ -17,6 +17,14 @@ class PageRequestTest {
         assertThat(request.size()).isEqualTo(10);
     }
 
+    @Test
+    void ofMinimumValidValuesCreatesPageRequest() {
+        PageRequest request = PageRequest.of(1, 1);
+
+        assertThat(request.page()).isEqualTo(1);
+        assertThat(request.size()).isEqualTo(1);
+    }
+
     @ParameterizedTest
     @ValueSource(ints = {0, -1, -100})
     void ofNonPositivePageThrowsException(int invalidPage) {
