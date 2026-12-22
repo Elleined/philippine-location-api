@@ -1,12 +1,5 @@
 # Ignore everything
 *
 
-# Allow Gradle build inputs for multi-stage Dockerfile
-!/gradlew
-!/gradle
-!/gradle/**
-!/build.gradle
-!/settings.gradle
-!/gradle.properties
-!/src
-!/src/**
+# Allow only the packaged application JAR
+!/build/libs/philippine-location-api.jar
