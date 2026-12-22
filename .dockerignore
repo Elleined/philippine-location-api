@@ -1,6 +1,12 @@
 # Ignore everything
 *
 
-# Allow /build/libs
-!/build/libs
-!/docker
+# Allow Gradle build inputs for multi-stage Dockerfile
+!/gradlew
+!/gradle
+!/gradle/**
+!/build.gradle
+!/settings.gradle
+!/gradle.properties
+!/src
+!/src/**

@@ -1,80 +1,101 @@
 services:
-  backend:
-    image: elleined/philippine-location-api:${IMAGE_TAG}
-    container_name: ${CONTAINER_NAME}
-    restart: always
+  philippine-location-api:
+    image: elleined/philippine-location-api:${IMAGE_TAG:-latest}
+    container_name: ${CONTAINER_NAME:-philippine-location-api}
+    restart: unless-stopped
+    user: "${UID:-1000}:${GID:-1000}"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     environment:
-      - TZ=Asia/Manila
-      - MYSQL_HOST=${MYSQL_CONTAINER_NAME}
-      - MYSQL_USER=${MYSQL_USER}
-      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
-      - MYSQL_PORT=${MYSQL_CONTAINER_PORT}
-      - MYSQL_DATABASE=${MYSQL_DATABASE}
-      - REDIS_TTL=${REDIS_TTL}
-      - REDIS_HOST=${REDIS_CONTAINER_NAME}
-      - REDIS_PORT=${REDIS_CONTAINER_PORT}
-      - REDIS_DATABASE=${REDIS_DATABASE}
-      - REDIS_PASSWORD=${REDIS_PASSWORD}
-      - PORT=${PORT}
-      - LOG_LEVEL=${LOG_LEVEL}
-      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS}
-      - SPRING_OPENAPI_ENABLED=${SPRING_OPENAPI_ENABLED}
+      - TZ=${TZ:-Asia/Manila}
+      - JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75.0
+      - MYSQL_HOST=${MYSQL_CONTAINER_NAME:-prod-pla-mysql-server}
+      - MYSQL_USER=${MYSQL_USER:?MYSQL_USER is required}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}
+      - MYSQL_PORT=${MYSQL_CONTAINER_PORT:-3306}
+      - MYSQL_DATABASE=${MYSQL_DATABASE:?MYSQL_DATABASE is required}
+      - REDIS_TTL=${REDIS_TTL:-1800s}
+      - REDIS_HOST=${REDIS_CONTAINER_NAME:-prod-pla-redis-server}
+      - REDIS_PORT=${REDIS_CONTAINER_PORT:-6379}
+      - REDIS_DATABASE=${REDIS_DATABASE:-0}
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
+      - PORT=${PORT:?PORT is required}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:?ALLOWED_ORIGINS is required}
+      - SPRING_OPENAPI_ENABLED=${SPRING_OPENAPI_ENABLED:-false}
     ports:
       - "${PORT}:${PORT}"
     networks:
       - prod-pla-network
-    volumes:
-      - /etc/localtime:/etc/localtime:ro
-      - /etc/timezone:/etc/timezone:ro
+    tmpfs:
+      - /tmp:size=64m
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     depends_on:
       prod-pla-mysql-server:
         condition: service_healthy
       prod-pla-redis-server:
         condition: service_healthy
     healthcheck:
-      test: [ "CMD", "wget", "--spider", "http://${CONTAINER_NAME}:${PORT}/${CONTEXT_PATH}/actuator/health" ]
+      test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:${PORT}/api/v2/pla/actuator/health" ]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 30s
 
   prod-pla-mysql-server:
-    image: mysql:${MYSQL_IMAGE_TAG}
-    container_name: ${MYSQL_CONTAINER_NAME}
-    restart: always
+    image: mysql:${MYSQL_IMAGE_TAG:-8.4.6}
+    container_name: ${MYSQL_CONTAINER_NAME:-prod-pla-mysql-server}
+    restart: unless-stopped
     environment:
-      - TZ=Asia/Manila
-      - MYSQL_ROOT_PASSWORD=${MYSQL_PASSWORD}
-      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - TZ=${TZ:-Asia/Manila}
+      - MYSQL_ROOT_PASSWORD=${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}
+      - MYSQL_DATABASE=${MYSQL_DATABASE:?MYSQL_DATABASE is required}
     ports:
-      - "${MYSQL_HOST_PORT}:${MYSQL_CONTAINER_PORT}"
+      - "${MYSQL_HOST_PORT:-3307}:${MYSQL_CONTAINER_PORT:-3306}"
     networks:
       - prod-pla-network
     volumes:
       - prod-pla-volume:/var/lib/mysql
-      - /etc/localtime:/etc/localtime:ro
-      - /etc/timezone:/etc/timezone:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     healthcheck:
-      test: [ "CMD", "mysqladmin", "ping", "-h", "${MYSQL_CONTAINER_NAME}", "-u", "${MYSQL_USER}", "--password=${MYSQL_PASSWORD}" ]
+      test: [ "CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "${MYSQL_USER:-root}", "--password=${MYSQL_PASSWORD}" ]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 30s
 
   prod-pla-redis-server:
-    image: redis:${REDIS_IMAGE_TAG}
-    container_name: ${REDIS_CONTAINER_NAME}
-    restart: always
+    image: redis:${REDIS_IMAGE_TAG:-8.0.2-alpine}
+    container_name: ${REDIS_CONTAINER_NAME:-prod-pla-redis-server}
+    restart: unless-stopped
     environment:
-      - TZ=Asia/Manila
-      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - TZ=${TZ:-Asia/Manila}
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
     ports:
-      - "${REDIS_HOST_PORT}:${REDIS_CONTAINER_PORT}"
+      - "${REDIS_HOST_PORT:-6380}:${REDIS_CONTAINER_PORT:-6379}"
     networks:
       - prod-pla-network
-    volumes:
-      - /etc/localtime:/etc/localtime:ro
-      - /etc/timezone:/etc/timezone:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     healthcheck:
       test: [ "CMD", "redis-cli", "--no-auth-warning", "-a", "$$REDIS_PASSWORD", "ping" ]
       interval: 30s
@@ -84,12 +105,10 @@ services:
 
 volumes:
   prod-pla-volume:
-    name: ${VOLUME_NAME}
+    name: ${VOLUME_NAME:-prod-pla-volume}
     external: false
 
 networks:
   prod-pla-network:
-    name: ${NETWORK_NAME}
+    name: ${NETWORK_NAME:-prod-pla-network}
     external: false
-    ipam:
-      driver: default
