@@ -12,8 +12,7 @@ import static org.springframework.data.web.config.EnableSpringDataWebSupport.Pag
 @EnableTransactionManagement
 @EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO)
 public class PhilippineLocationApiApplication {
-
-    public static void main(String[] args) {
+    static void main(String[] args) {
         SpringApplication.run(PhilippineLocationApiApplication.class, args);
     }
 }

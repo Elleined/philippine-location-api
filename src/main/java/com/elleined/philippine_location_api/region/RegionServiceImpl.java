@@ -1,7 +1,6 @@
 package com.elleined.philippine_location_api.region;
 
 import com.elleined.philippine_location_api.paging.PageRequest;
-import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -19,7 +18,6 @@ public class RegionServiceImpl implements RegionService {
     }
 
     @Override
-    @Cacheable(value = "region:getAll", key = "#name + '-' + #request.page + '-' + #request.size")
     public List<RegionDTO> getAll(String name, PageRequest request) {
         return regionRepository.findAll(name, request.page(), request.size());
     }

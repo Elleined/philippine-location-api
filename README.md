@@ -1,13 +1,13 @@
 # Philippine Location API
 
-A read-only REST API built with Java 25 and Spring Boot 4.2.0 that serves hierarchical Philippine geographic data (Regions, Provinces, Cities/Municipalities, and Barangays). Data is managed via Flyway migrations in MySQL and cached with Redis.
+A read-only REST API built with Java 25 and Spring Boot 4.2.0 that serves hierarchical Philippine geographic data (Regions, Provinces, Cities/Municipalities, and Barangays). Data is managed via Flyway migrations in MySQL.
 
 ## Tech Stack
 
 - **Runtime:** Java 25 (Virtual Threads enabled)
-- **Framework:** Spring Boot 4.2.0 (Web MVC, Validation, Actuator, Data JDBC, Data Redis, Flyway)
+- **Framework:** Spring Boot 4.2.0 (Web MVC, Validation, Actuator, Data JDBC, Flyway)
 - **Build Tool:** Gradle 9.9.4 (Groovy DSL, Wrapper included)
-- **Database & Cache:** MySQL 8.4.6, Flyway Migrations, Redis 8.0.2
+- **Database:** MySQL 8.4.6, Flyway Migrations
 - **API Docs:** SpringDoc OpenAPI 3.3.0 (Swagger UI)
 - **Static Analysis:** Error Prone 4.4.0, NullAway 0.14.4 (JSpecify mode)
 - **Testing:** JUnit Platform, Spring Boot Test, Testcontainers (MySQL)
@@ -15,7 +15,7 @@ A read-only REST API built with Java 25 and Spring Boot 4.2.0 that serves hierar
 ## Prerequisites
 
 - **JDK 25** (ensure `JAVA_HOME` points to the JDK root directory, not `bin/`)
-- **Docker & Docker Compose** (for MySQL/Redis in dev and full stack in prod)
+- **Docker & Docker Compose** (for MySQL in dev and full stack in prod)
 - **Git** (Gradle Wrapper `gradlew` / `gradlew.bat` is included, so no global Gradle install is required)
 
 ## Project Structure
@@ -28,7 +28,7 @@ philippine-location-api/
 ├── deployment/
 │   ├── dev/
 │   │   ├── .env.example        # Development environment template
-│   │   └── docker-compose.yml  # Local MySQL & Redis services
+│   │   └── docker-compose.yml  # Local MySQL service
 │   └── prod/
 │       ├── .env.example        # Production environment template
 │       └── docker-compose.yml  # Hardened full-stack production compose
@@ -69,11 +69,6 @@ philippine-location-api/
 | `MYSQL_DATABASE` | `philippine_location_api_db` | `philippine_location_api_db` | MySQL database name |
 | `MYSQL_USER` | `root` | `root` | MySQL username |
 | `MYSQL_PASSWORD` | `root` | *(required)* | MySQL password |
-| `REDIS_HOST` | `localhost` | `prod-pla-redis-server` | Redis host |
-| `REDIS_PORT` | `6380` | `6379` | Redis port |
-| `REDIS_DATABASE` | `0` | `0` | Redis database index |
-| `REDIS_PASSWORD` | *(empty)* | *(optional)* | Redis password |
-| `REDIS_TTL` | `1800s` | `1800s` | Redis cache TTL (30 minutes) |
 
 ### Docker Compose Variables
 
@@ -85,14 +80,12 @@ philippine-location-api/
 | `TZ` | `Asia/Manila` | Container timezone |
 | `MYSQL_HOST_PORT` | `3307` | Host port mapped to MySQL |
 | `MYSQL_IMAGE_TAG` | `8.4.6` | MySQL Docker image tag |
-| `REDIS_HOST_PORT` | `6380` | Host port mapped to Redis |
-| `REDIS_IMAGE_TAG` | `8.0.2-alpine` | Redis Docker image tag |
 | `NETWORK_NAME` | `prod-pla-network` | Docker bridge network name |
 | `VOLUME_NAME` | `prod-pla-volume` | Persistent MySQL volume name (prod) |
 
 ## Setup & Running in Development Mode
 
-`application.properties` ships with zero-config `${VAR:default}` fallbacks pointing to port `8090`, local MySQL (`3307`), and local Redis (`6380`).
+`application.properties` ships with zero-config `${VAR:default}` fallbacks pointing to port `8090` and local MySQL (`3307`).
 
 1. **Copy the development environment template:**
    - **macOS / Linux:**
@@ -105,7 +98,7 @@ philippine-location-api/
      ```
    Update `MYSQL_PASSWORD` and other values in `deployment/dev/.env` as needed.
 
-2. **Start MySQL and Redis:**
+2. **Start MySQL:**
    ```bash
    cd deployment/dev
    docker compose up -d

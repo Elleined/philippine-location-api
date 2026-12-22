@@ -17,11 +17,6 @@ services:
       - MYSQL_PASSWORD=${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}
       - MYSQL_PORT=${MYSQL_CONTAINER_PORT:-3306}
       - MYSQL_DATABASE=${MYSQL_DATABASE:?MYSQL_DATABASE is required}
-      - REDIS_TTL=${REDIS_TTL:-1800s}
-      - REDIS_HOST=${REDIS_CONTAINER_NAME:-prod-pla-redis-server}
-      - REDIS_PORT=${REDIS_CONTAINER_PORT:-6379}
-      - REDIS_DATABASE=${REDIS_DATABASE:-0}
-      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
       - PORT=${PORT:?PORT is required}
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:?ALLOWED_ORIGINS is required}
@@ -44,8 +39,6 @@ services:
         max-file: "5"
     depends_on:
       prod-pla-mysql-server:
-        condition: service_healthy
-      prod-pla-redis-server:
         condition: service_healthy
     healthcheck:
       test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:${PORT}/api/v2/pla/actuator/health" ]
@@ -78,29 +71,6 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 30s
-
-  prod-pla-redis-server:
-    image: redis:${REDIS_IMAGE_TAG:-8.0.2-alpine}
-    container_name: ${REDIS_CONTAINER_NAME:-prod-pla-redis-server}
-    restart: unless-stopped
-    environment:
-      - TZ=${TZ:-Asia/Manila}
-      - REDIS_PASSWORD=${REDIS_PASSWORD:-}
-    ports:
-      - "${REDIS_HOST_PORT:-6380}:${REDIS_CONTAINER_PORT:-6379}"
-    networks:
-      - prod-pla-network
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "5"
-    healthcheck:
-      test: [ "CMD", "redis-cli", "--no-auth-warning", "-a", "$$REDIS_PASSWORD", "ping" ]
-      interval: 30s
-      timeout: 10s
-      retries: 5
       start_period: 30s
 
 volumes:

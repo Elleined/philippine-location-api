@@ -17,11 +17,11 @@ Instructions for AI coding agents working in `philippine-location-api`.
 
 - **Package-by-feature layout** under `com.elleined.philippine_location_api`:
   - `region/`, `province/`, `city/`, `baranggay/` — each contains entity, DTO, Repository, Service, ServiceImpl, and Controller
-  - `config/` — `CORSConfig`, `CacheConfig`
+  - `config/` — `CORSConfig`
   - `exception/` — `ExceptionController`, `PhilippineLocationAPIException`
   - `paging/` — `Pageable`, `PageRequest`
 - **Dependency injection:** Use constructor injection.
-- **Persistence & caching:** Spring Data JDBC + Flyway (`src/main/resources/db/migration/`) against MySQL; Redis caching via `@EnableCaching`.
+- **Persistence:** Spring Data JDBC + Flyway (`src/main/resources/db/migration/`) against MySQL.
 - **Nullability:** Code under `com.elleined` is checked by NullAway in JSpecify mode (`org.jspecify:jspecify`). Annotate nullable parameters/returns explicitly and avoid suppressing NullAway errors without cause.
 - **Read-only API:** All controllers expose `@GetMapping` endpoints only. Keep `CORSConfig` `.allowedMethods(...)` in sync if new HTTP methods are ever introduced.
 - **No Lombok:** This repository does not use Lombok; do not introduce it.
