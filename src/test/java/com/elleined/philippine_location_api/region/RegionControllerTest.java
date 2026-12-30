@@ -1,7 +1,6 @@
 package com.elleined.philippine_location_api.region;
 
 import com.elleined.philippine_location_api.paging.PageRequest;
-import jakarta.servlet.ServletException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -10,7 +9,6 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -95,18 +93,16 @@ class RegionControllerTest {
     }
 
     @Test
-    void getAllWithNonPositivePageThrowsIllegalArgumentException() {
-        assertThatThrownBy(() -> mockMvc.perform(get("/regions").param("page", "0")))
-                .isInstanceOf(ServletException.class)
-                .hasCauseInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Page number must be greater than zero");
+    void getAllWithNonPositivePageReturnsBadRequest() throws Exception {
+        mockMvc.perform(get("/regions").param("page", "0"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Page number must be greater than zero"));
     }
 
     @Test
-    void getAllWithNonPositiveSizeThrowsIllegalArgumentException() {
-        assertThatThrownBy(() -> mockMvc.perform(get("/regions").param("size", "0")))
-                .isInstanceOf(ServletException.class)
-                .hasCauseInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Page size must be greater than zero");
+    void getAllWithNonPositiveSizeReturnsBadRequest() throws Exception {
+        mockMvc.perform(get("/regions").param("size", "0"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Page size must be greater than zero"));
     }
 }

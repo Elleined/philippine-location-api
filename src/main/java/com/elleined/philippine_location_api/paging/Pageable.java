@@ -13,7 +13,7 @@ public record Pageable<T>(
 
     @JsonProperty("total_pages")
     public int getTotalPages() {
-        return (totalElements + request.size() - 1) / request.size();
+        return totalElements <= 0 ? 0 : (int) Math.ceilDiv((long) totalElements, request.size());
     }
 
     @JsonProperty("has_next_page")

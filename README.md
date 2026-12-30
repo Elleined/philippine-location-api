@@ -1,11 +1,11 @@
 # Philippine Location API
 
-A read-only REST API built with Java 25 and Spring Boot 4.2.0 that serves hierarchical Philippine geographic data (Regions, Provinces, Cities/Municipalities, and Barangays). Data is managed via Flyway migrations in MySQL.
+A read-only REST API built with Java 25 and Spring Boot 4.2.1 that serves hierarchical Philippine geographic data (Regions, Provinces, Cities/Municipalities, and Barangays). Data is managed via Flyway migrations in MySQL.
 
 ## Tech Stack
 
 - **Runtime:** Java 25 (Virtual Threads enabled)
-- **Framework:** Spring Boot 4.2.0 (Web MVC, Validation, Actuator, Data JDBC, Flyway)
+- **Framework:** Spring Boot 4.2.1 (Web MVC, Validation, Actuator, Data JDBC, Flyway)
 - **Build Tool:** Gradle 9.9.4 (Groovy DSL, Wrapper included)
 - **Database:** MySQL 8.4.6, Flyway Migrations
 - **API Docs:** SpringDoc OpenAPI 3.3.0 (Swagger UI)
@@ -63,6 +63,8 @@ philippine-location-api/
 | `PORT` | `8090` | `8091` | HTTP server port |
 | `LOG_LEVEL` | `DEBUG` | `INFO` | Logging level for app and JDBC packages |
 | `ALLOWED_ORIGINS` | `http://localhost:3000,...` | `http://localhost:3000,...` | Comma-separated CORS origins (no spaces after commas) |
+| `ALLOWED_METHODS` | `GET` | `GET` | Comma-separated CORS HTTP methods (no spaces after commas) |
+| `HEALTH_SHOW_DETAILS` | `always` | `never` | Actuator health endpoint detail visibility |
 | `SPRING_OPENAPI_ENABLED` | `true` | `false` | Enables/disables Swagger UI and OpenAPI JSON |
 | `MYSQL_HOST` | `localhost` | `prod-pla-mysql-server` | MySQL host |
 | `MYSQL_PORT` | `3307` | `3306` | MySQL port |

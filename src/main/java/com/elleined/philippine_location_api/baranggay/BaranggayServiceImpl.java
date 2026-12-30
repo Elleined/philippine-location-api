@@ -3,13 +3,11 @@ package com.elleined.philippine_location_api.baranggay;
 import com.elleined.philippine_location_api.paging.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
 
 @Service
-@Validated
-@Transactional
+@Transactional(readOnly = true)
 public class BaranggayServiceImpl implements BaranggayService {
     private final BaranggayRepository baranggayRepository;
 

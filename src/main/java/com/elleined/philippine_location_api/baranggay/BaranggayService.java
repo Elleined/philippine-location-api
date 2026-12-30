@@ -2,19 +2,18 @@ package com.elleined.philippine_location_api.baranggay;
 
 
 import com.elleined.philippine_location_api.paging.PageRequest;
-import jakarta.validation.constraints.NotNull;
 
 import java.util.List;
 
 public interface BaranggayService {
-    List<BaranggayDTO> getAll(@NotNull Long regionId,
-                              @NotNull Long provinceId,
-                              @NotNull Long cityId,
+    List<BaranggayDTO> getAll(Long regionId,
+                              Long provinceId,
+                              Long cityId,
                               String name,
-                              @NotNull PageRequest request);
+                              PageRequest request);
 
-    int getAllTotal(@NotNull Long regionId,
-                    @NotNull Long provinceId,
-                    @NotNull Long cityId,
+    int getAllTotal(Long regionId,
+                    Long provinceId,
+                    Long cityId,
                     String name);
 }

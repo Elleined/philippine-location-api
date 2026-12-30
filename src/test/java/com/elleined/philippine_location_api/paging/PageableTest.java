@@ -84,4 +84,11 @@ class PageableTest {
         assertThat(pageable.getNextPage()).isNull();
         assertThat(pageable.getPreviousPage()).isEqualTo(4);
     }
+
+    @Test
+    void largeTotalElementsDoesNotOverflowTotalPages() {
+        Pageable<String> pageable = Pageable.of(List.of(), PageRequest.of(1, 2), Integer.MAX_VALUE);
+
+        assertThat(pageable.getTotalPages()).isEqualTo(1_073_741_824);
+    }
 }
