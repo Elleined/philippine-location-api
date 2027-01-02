@@ -8,7 +8,7 @@ A read-only REST API built with Java 25 and Spring Boot 4.2.1 that serves hierar
 - **Framework:** Spring Boot 4.2.1 (Web MVC, Validation, Actuator, Data JDBC, Flyway)
 - **Build Tool:** Gradle 9.9.4 (Groovy DSL, Wrapper included)
 - **Database:** MySQL 8.4.6, Flyway Migrations
-- **API Docs:** SpringDoc OpenAPI 3.3.0 (Swagger UI)
+- **API Docs:** SpringDoc OpenAPI 3.3.1 (Swagger UI)
 - **Static Analysis:** Error Prone 4.4.0, NullAway 0.14.4 (JSpecify mode)
 - **Testing:** JUnit Platform, Spring Boot Test, Testcontainers (MySQL)
 

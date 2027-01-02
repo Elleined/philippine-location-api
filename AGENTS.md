@@ -5,7 +5,7 @@ Instructions for AI coding agents working in `philippine-location-api`.
 ## Stack & Commands
 
 - **Java:** 25 (Virtual Threads enabled)
-- **Framework:** Spring Boot 4.2.1 (`spring-boot-starter-webmvc`, `springdoc-openapi-starter-webmvc-ui:3.3.0`, Jackson 3)
+- **Framework:** Spring Boot 4.2.1 (`spring-boot-starter-webmvc`, `springdoc-openapi-starter-webmvc-ui:3.3.1`, Jackson 3)
 - **Build tool:** Gradle 9.9.4 (Groovy DSL, wrapper included)
 - **Build & test:**
   - macOS / Linux: `./gradlew build --no-daemon`
