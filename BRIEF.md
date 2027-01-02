@@ -28,5 +28,5 @@ Requests flow through Spring Web MVC (with virtual threads enabled) -> Service l
 - **Production (`8091`):** Copy `deployment/prod/.env.example` to `deployment/prod/.env`, set strong DB credentials and `UID`/`GID`, and run `docker compose pull && docker compose up -d` inside `deployment/prod/`. Swagger UI is disabled by default.
 - **Health check:** `GET /api/v2/pla/actuator/health` (returns `{"status":"UP"}`).
 - **Known gotchas:**
-  - `ALLOWED_ORIGINS` must have no spaces after commas.
+  - `ALLOWED_ORIGINS` and `ALLOWED_METHODS` must have no spaces after commas.
   - `JAVA_HOME` must point to the JDK root, not its `bin/` directory.

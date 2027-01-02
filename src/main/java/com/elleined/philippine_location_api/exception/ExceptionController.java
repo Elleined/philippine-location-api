@@ -2,37 +2,34 @@ package com.elleined.philippine_location_api.exception;
 
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.ProblemDetail;
 import org.springframework.validation.BindException;
 import org.springframework.validation.ObjectError;
-import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
-@ControllerAdvice
+@RestControllerAdvice
 public class ExceptionController {
 
-    @ExceptionHandler(PhilippineLocationAPIException.class)
-    public ResponseEntity<String> handlePhilippineLocationAPIException(PhilippineLocationAPIException ex) {
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.BAD_REQUEST);
-    }
-
-    @ExceptionHandler(BindException.class)
-    public ResponseEntity<List<String>> handleBindException(BindException ex) {
-        List<String> errors = ex.getBindingResult().getAllErrors().stream()
-                .map(ObjectError::getDefaultMessage)
-                .toList();
-
-        return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
-    }
-
-    @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<List<String>> handleConstraintViolationException(ConstraintViolationException ex) {
-        List<String> errors = ex.getConstraintViolations().stream()
-                .map(violation -> String.format("%s: %s", violation.getPropertyPath().toString(), violation.getMessage()))
-                .toList();
-
-        return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
+    @ExceptionHandler({
+            IllegalArgumentException.class,
+            BindException.class,
+            ConstraintViolationException.class
+    })
+    public ProblemDetail handleBadRequest(Exception ex) {
+        String detail = switch (ex) {
+            case BindException bindEx -> bindEx.getBindingResult().getAllErrors().stream()
+                    .map(ObjectError::getDefaultMessage)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.joining(", "));
+            case ConstraintViolationException violationEx -> violationEx.getConstraintViolations().stream()
+                    .map(violation -> String.format("%s: %s", violation.getPropertyPath(), violation.getMessage()))
+                    .collect(Collectors.joining(", "));
+            default -> ex.getMessage();
+        };
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
     }
 }

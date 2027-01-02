@@ -40,4 +40,11 @@ class PageRequestTest {
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Page size must be greater than zero");
     }
+
+    @Test
+    void ofSizeExceedingMaxSizeThrowsException() {
+        assertThatThrownBy(() -> PageRequest.of(1, PageRequest.MAX_SIZE + 1))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Page size must not exceed " + PageRequest.MAX_SIZE);
+    }
 }
